@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: icap-server
+  labels:
+    name: icap-server
+    app: icap-server
+

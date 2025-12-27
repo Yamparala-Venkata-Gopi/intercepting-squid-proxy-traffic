@@ -1,4 +1,24 @@
+# Runtime data
 data/
+*.log
+
+# Docker
+.dockerignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
 .DS_Store
-env.conf
-.local-*ym*
+Thumbs.db
+
+# Certificates and cache (generated at runtime)
+cert/
+cache/
+*.pem
+*.der
+*.crt
+*.key

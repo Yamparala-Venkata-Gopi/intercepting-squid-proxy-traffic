@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: icap-server
+  namespace: icap-server
+  labels:
+    app: icap-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: icap-server
+  template:
+    metadata:
+      labels:
+        app: icap-server
+    spec:
+      containers:
+      - name: icap
+        image: venkatagopiy/icap-server:latest
+        imagePullPolicy: Always
+        ports:
+        - name: icap
+          containerPort: 1344
+          protocol: TCP
+        volumeMounts:
+        - name: icap-logs
+          mountPath: /var/log/icap
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: icap-logs
+        emptyDir: {}
+

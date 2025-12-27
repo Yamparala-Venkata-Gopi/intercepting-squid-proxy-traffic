@@ -1,5 +1,4 @@
 #!/bin/sh
-# Author: Satish Gaikwad <satish@satishweb.com>
 set -e
 
 ## Functions

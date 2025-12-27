@@ -1,0 +1,105 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: squid-ssl-proxy
+  namespace: squid-proxy
+  labels:
+    app: squid-ssl-proxy
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: squid-ssl-proxy
+  template:
+    metadata:
+      labels:
+        app: squid-ssl-proxy
+    spec:
+      containers:
+      - name: squid
+        image: venkatagopiy/squid-ssl-proxy:latest
+        imagePullPolicy: Always
+        ports:
+        - name: http-proxy
+          containerPort: 3128
+          protocol: TCP
+        - name: sslbump-proxy
+          containerPort: 4128
+          protocol: TCP
+        env:
+        - name: SQUID_PROXY_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: squid-config
+              key: SQUID_PROXY_PORT
+        - name: SQUID_PROXY_SSLBUMP_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: squid-config
+              key: SQUID_PROXY_SSLBUMP_PORT
+        - name: CERT_CN
+          valueFrom:
+            configMapKeyRef:
+              name: squid-config
+              key: CERT_CN
+        - name: CERT_ORG
+          valueFrom:
+            configMapKeyRef:
+              name: squid-config
+              key: CERT_ORG
+        - name: CERT_OU
+          valueFrom:
+            configMapKeyRef:
+              name: squid-config
+              key: CERT_OU
+        - name: CERT_COUNTRY
+          valueFrom:
+            configMapKeyRef:
+              name: squid-config
+              key: CERT_COUNTRY
+        volumeMounts:
+        - name: squid-cache
+          mountPath: /var/cache/squid
+        - name: squid-logs
+          mountPath: /var/log/squid
+        - name: squid-certs
+          mountPath: /etc/squid-cert
+        - name: squid-config-template
+          mountPath: /templates/squid.sample.conf
+          subPath: squid.sample.conf
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - "netstat -an | grep ':3128' > /dev/null"
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - "netstat -an | grep ':3128' > /dev/null"
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+      volumes:
+      - name: squid-cache
+        emptyDir: {}
+      - name: squid-logs
+        emptyDir: {}
+      - name: squid-certs
+        emptyDir: {}
+      - name: squid-config-template
+        configMap:
+          name: squid-config-template
+

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: squid-config
+  namespace: squid-proxy
+data:
+  SQUID_PROXY_PORT: "3128"
+  SQUID_PROXY_SSLBUMP_PORT: "4128"
+  CERT_CN: "squid-proxy.squid-proxy.svc.cluster.local"
+  CERT_ORG: "Levo"
+  CERT_OU: "Security"
+  CERT_COUNTRY: "US"
+
